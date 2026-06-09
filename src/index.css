@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-color: #ffffff; /* Stark White */
+    --text-primary: #000000; /* Deep Black */
+    --text-secondary: #555555;
+    --border-color: #e5e5e5;
+    --accent: #e62b1e; /* TED Red */
+  }
+
+  body {
+    @apply bg-[var(--bg-color)] text-[var(--text-primary)] antialiased;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+}
+
+@layer utilities {
+  .flex-center {
+    @apply flex items-center justify-center;
+  }
+}
