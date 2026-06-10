@@ -16,8 +16,11 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 // We keep an in-memory array of availabilities so the app still functions without a backend.
 let mockAvailabilities = [];
 let mockIdCounter = 1;
+let mockBuddyAvailabilities = [];
+let mockBuddyIdCounter = 1;
 
 export const mockSupabaseApi = {
+  // ── Leader Availabilities ──
   async fetchAvailabilities(leaderNames) {
     if (!isMockSupabase) {
       const { data, error } = await supabase
@@ -58,6 +61,48 @@ export const mockSupabaseApi = {
     // Mock delete
     mockAvailabilities = mockAvailabilities.filter(
       a => !(a.leader_name === leaderName && a.date === dateStr)
+    );
+    return true;
+  },
+
+  // ── Buddy Availabilities ──
+  async fetchBuddyAvailabilities(buddyNames) {
+    if (!isMockSupabase) {
+      const { data, error } = await supabase
+        .from('buddy_availabilities')
+        .select('*')
+        .in('buddy_name', buddyNames);
+      if (error) throw error;
+      return data;
+    }
+    return mockBuddyAvailabilities.filter(a => buddyNames.includes(a.buddy_name));
+  },
+
+  async addBuddyAvailability(buddyName, dateStr) {
+    if (!isMockSupabase) {
+      const { data, error } = await supabase
+        .from('buddy_availabilities')
+        .insert([{ buddy_name: buddyName, date: dateStr }])
+        .select();
+      if (error) throw error;
+      return data;
+    }
+    const newEntry = { id: mockBuddyIdCounter++, buddy_name: buddyName, date: dateStr };
+    mockBuddyAvailabilities.push(newEntry);
+    return [newEntry];
+  },
+
+  async removeBuddyAvailability(buddyName, dateStr) {
+    if (!isMockSupabase) {
+      const { error } = await supabase
+        .from('buddy_availabilities')
+        .delete()
+        .match({ buddy_name: buddyName, date: dateStr });
+      if (error) throw error;
+      return true;
+    }
+    mockBuddyAvailabilities = mockBuddyAvailabilities.filter(
+      a => !(a.buddy_name === buddyName && a.date === dateStr)
     );
     return true;
   }

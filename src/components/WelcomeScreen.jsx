@@ -15,16 +15,25 @@ export default function WelcomeScreen({ onLogin }) {
 
   const handleLogin = (e) => {
     e.preventDefault();
+    const trimmed = name.trim();
+
+    // Special supreme buddy login — no role selection needed
+    if (trimmed === 'บัดดี้หลีด') {
+      setError('');
+      onLogin({ id: 'supreme', name: 'บัดดี้หลีด', role: 'SupremeBuddy' });
+      return;
+    }
+
     if (!role) {
       setError('กรุณาเลือกตำแหน่งของคุณ');
       return;
     }
-    if (!name.trim()) {
+    if (!trimmed) {
       setError('กรุณากรอกชื่อของคุณ');
       return;
     }
 
-    const user = findUser(name.trim(), role);
+    const user = findUser(trimmed, role);
     if (!user) {
       setError('กรุณากรอกชื่อให้ถูกต้อง');
     } else {
